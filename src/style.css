@@ -79,6 +79,29 @@ body {
   padding: 28px 20px 56px;
 }
 
+.update-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--surface-elevated);
+  color: var(--link-active);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.update-bar-button {
+  border: 1px solid var(--link);
+  background: var(--link);
+  color: #fff;
+  border-radius: 999px;
+  padding: 4px 16px;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
 .site-nav {
   position: sticky;
   top: 0;
