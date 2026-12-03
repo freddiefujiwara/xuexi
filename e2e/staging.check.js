@@ -17,3 +17,30 @@ test("xuexi staging page loads with banner and exercises", async ({ page }) => {
   await expect(page.getByText(/進み具合/).first()).toBeVisible();
   await expect(page.getByText(/レッスン議事録から作ったカード/)).toBeVisible();
 });
+
+// New-version banner (reader's versionCheck, ported): on load the app
+// fetches its own root HTML with fetch() and compares the entry bundle
+// name with the one currently running. Intercepting only the fetch
+// (resourceType "fetch", not the document navigation) and answering
+// with HTML that names a different bundle simulates a newer deployment
+// without touching the real staging build.
+test("xuexi staging new version banner appears when deployed bundle differs", async ({ page }) => {
+  const fakeHtml =
+    "<!DOCTYPE html><html><head>" +
+    '<script type="module" crossorigin src="/xuexi/staging/assets/main-NewVersion9.js"></script>' +
+    "</head><body></body></html>";
+  await page.route(/\/xuexi\/staging\/?$/, async (route) => {
+    if (route.request().resourceType() === "fetch") {
+      await route.fulfill({ status: 200, contentType: "text/html", body: fakeHtml });
+    } else {
+      await route.continue();
+    }
+  });
+
+  const resp = await page.goto("/xuexi/staging/");
+  expect(resp.status()).toBe(200);
+  const bar = page.locator(".update-bar");
+  await expect(bar).toBeVisible();
+  await expect(bar).toContainText("新しい版があります");
+  await expect(bar.getByRole("button", { name: "更新" })).toBeVisible();
+});
