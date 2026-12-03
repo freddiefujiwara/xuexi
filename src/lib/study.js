@@ -27,7 +27,8 @@ function toText(v) {
 // 変換できない値は 0 として扱う。
 function toSeconds(v) {
   try {
-    return Number(v) || 0;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
   } catch {
     return 0;
   }
