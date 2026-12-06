@@ -1,19 +1,19 @@
 # xuexi
 
-中国語レッスン復習アプリ `/xuexi` のフロントエンド（Vite + Vue 3）。
+This is the web app for reviewing Chinese lessons at `/xuexi`. It uses Vite and Vue 3.
 
-レッスン議事録から作ったカードで、毎日の復習をする個人用アプリです。
+The app is for personal use. It turns lesson notes into cards for daily practice.
 
-- 今日の復習：直近2回分のレッスンの例文カード（中国語→タップでピンインと訳、「言えた／まだ」の自己判定、「まだ」はその日の最後にもう一度）
-- 疑問詞ドリル：疑問詞への即答練習（声に出して答え、模範解答で自己判定）
-- 間違いノート：過去に直した表現の一覧
-- 実施記録：localStorage に日ごとの実施チェックと連続日数（本番とステージングでキーを分離）
+- **Today's review:** Practice example sentences from your last two lessons. Tap the Chinese sentence to see its pinyin and translation. Mark it as `言えた` (I said it) or `まだ` (Not yet). Cards marked `まだ` come up again at the end of the day's review.
+- **Question word drills:** Answer out loud, then check your answer against the example.
+- **Mistake notes:** See phrases you have corrected in past lessons.
+- **Practice log:** The app uses `localStorage` to remember which days you practiced and how long your streak is. Live and staging use separate keys.
 
-データは xuexi-gas の API から取得します。API の URL はビルド時に CI がシークレット `API` で `src/config.js` の `<API>` を置換します。
+The app reads from the `xuexi-gas` API. During the build, CI replaces `<API>` in `src/config.js` with the URL in the `API` secret.
 
-## 開発
+## Develop locally
 
-- `npm run dev` : 開発サーバー
-- `npm test` : 単体テスト（vitest）
-- `npm run build` : 本番ビルド（base `/xuexi/`）
-- `npm run build:staging` : ステージングビルド（base `/xuexi/staging/`、VITE_STAGING=1 でバナー表示）
+- `npm run dev`: Start the local server.
+- `npm test`: Run unit tests with Vitest.
+- `npm run build`: Build the live app at base path `/xuexi/`.
+- `npm run build:staging`: Build the staging app at base path `/xuexi/staging/`. Set `VITE_STAGING=1` to show the staging banner.
