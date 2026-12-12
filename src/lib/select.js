@@ -1,7 +1,7 @@
 // レッスンの復習カードの選出。
 // 直近2回分のレッスンから少し多めに取り、残りは古い回から
 // レッスンごとに均等になるように巡回して拾う。
-export function selectDailyCards(cards, { total = 10, recentCount = 4, random = Math.random } = {}) {
+export function selectDailyCards(cards, { total = 5, recentCount = 2, random = Math.random } = {}) {
   if (!Array.isArray(cards) || cards.length === 0) return [];
   // 返却に null などの壊れた要素が混ざっていても、実在するカードだけで選ぶ。
   const list = cards.filter((c) => c && typeof c === 'object');

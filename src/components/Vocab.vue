@@ -27,7 +27,7 @@ const finished = ref(false);
 const countFor = (key) => filterByLevel(props.words, key).length;
 
 function start() {
-  const picked = pickWords(filterByLevel(props.words, level.value), 10);
+  const picked = pickWords(filterByLevel(props.words, level.value), 5);
   queue.value = picked.slice(1);
   current.value = picked[0] || null;
   total.value = picked.length;
@@ -85,7 +85,7 @@ function next() {
     <template v-if="!current && !finished">
       <p class="meta">日本語訳を見て、中国語を入力してください。中国語でもピンインでも答えられます。</p>
       <div class="row">
-        <button class="primary" :disabled="countFor(level) === 0" @click="start">スタート（10問）</button>
+        <button class="primary" :disabled="countFor(level) === 0" @click="start">スタート（5問）</button>
       </div>
       <p v-if="countFor(level) === 0" class="hint">単語データがまだ届いていません。時間をおいて開き直してください。</p>
     </template>
@@ -121,7 +121,7 @@ function next() {
       <p class="big">お疲れさまでした</p>
       <p>{{ total }}問中 {{ firstTry }}問 一発で正解</p>
       <div class="row">
-        <button class="primary" @click="start">もう10問</button>
+        <button class="primary" @click="start">もう5問</button>
       </div>
     </template>
   </section>
