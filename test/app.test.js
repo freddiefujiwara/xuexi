@@ -11,13 +11,13 @@ const cards = [
 ];
 
 describe('selectDailyCards', () => {
-  test('直近2回から4枚、残りは古い回から選ぶ', () => {
+  test('直近2回から2枚、残りは古い回から選ぶ', () => {
     const picked = selectDailyCards(cards, { random: () => 0 });
-    expect(picked).toHaveLength(10);
+    expect(picked).toHaveLength(5);
     const recent = picked.filter((c) => c.lesson !== '2026-10-24');
-    expect(recent).toHaveLength(4);
-    expect(picked.filter((c) => c.lesson === '2026-10-24')).toHaveLength(6);
-    expect(new Set(picked.map((c) => c.id)).size).toBe(10);
+    expect(recent).toHaveLength(2);
+    expect(picked.filter((c) => c.lesson === '2026-10-24')).toHaveLength(3);
+    expect(new Set(picked.map((c) => c.id)).size).toBe(5);
   });
   test('古い回はレッスンごとに均等に混ざる', () => {
     const all = [
@@ -28,9 +28,9 @@ describe('selectDailyCards', () => {
       ...Array.from({ length: 6 }, (_, i) => ({ id: `o3-${i}`, lesson: '2026-10-17' })),
     ];
     const picked = selectDailyCards(all, { random: () => 0.5 });
-    expect(picked).toHaveLength(10);
+    expect(picked).toHaveLength(5);
     for (const lesson of ['2026-10-31', '2026-10-24', '2026-10-17']) {
-      expect(picked.filter((c) => c.lesson === lesson)).toHaveLength(2);
+      expect(picked.filter((c) => c.lesson === lesson)).toHaveLength(1);
     }
   });
   test('空なら空配列', () => {
