@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import AudioButton from './AudioButton.vue';
 import { filterByLevel, judgeWord, pickWords } from '../lib/vocab.js';
 
