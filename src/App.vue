@@ -23,6 +23,8 @@ import { tabFromPath, tabHrefs } from './lib/nav.js';
 import { fetchSection, sectionForTab } from './lib/data.js';
 import { trackAppReady, trackDataFetch, trackPageView } from './lib/analytics.js';
 import { buildReloadUrl, detectNewVersion } from './lib/versionCheck.js';
+import { registerWebMcpTools } from './lib/webmcp.js';
+import { buildXuexiTools } from './lib/webmcpTools.js';
 
 const year = new Date().getFullYear();
 const PAGE_HEADS = {
@@ -132,6 +134,21 @@ function onVisibility() {
   maybeCheckForNewVersion();
 }
 
+// WebMCP: ブラウザ内の AI エージェントに、教材と学習記録を
+// 読み取り専用のツールとして渡す (非対応ブラウザでは何もしない)。
+// 表示中のタブで取得済みのセクションはそれを使い、無ければ画面と
+// 同じ fetchSection (30分キャッシュ付き) で読む。
+async function webMcpSection(section) {
+  if (data.value[section] && data.value[section].length) return data.value[section];
+  if (!API_URL) throw new Error('the data API URL is not configured');
+  const result = await fetchSection(section);
+  return result.rows;
+}
+const webMcpController = registerWebMcpTools(buildXuexiTools({
+  getSection: webMcpSection,
+  getStudy: () => ({ log: localLog.value, doneDates: loadDone() }),
+}));
+
 onMounted(async () => {
   refreshProgress();
   trackPageView(tab.value);
@@ -177,6 +194,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  if (webMcpController) webMcpController.abort();
   if (timer) clearInterval(timer);
   for (const ev of INTERACTION_EVENTS) window.removeEventListener(ev, noteInteraction);
   document.removeEventListener('visibilitychange', onVisibility);
@@ -258,10 +276,6 @@ onBeforeUnmount(() => {
       <a :href="hrefs.drill" :class="{ active: tab === 'drill' }">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
         ドリル
-      </a>
-      <a :href="hrefs.oral" :class="{ active: tab === 'oral' }">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
-        口述
       </a>
       <a :href="hrefs.oral" :class="{ active: tab === 'oral' }">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
