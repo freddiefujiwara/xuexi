@@ -32,26 +32,29 @@ async function judge() {
   if (!current.value || !input.value.trim() || phase.value === 'judging') return;
   phase.value = 'judging';
   const judgeStartedAt = performance.now();
-  try {
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        question: current.value.question,
-        qword: current.value.qword,
-        expected: current.value.answer,
-        answer: input.value,
-      }),
-    });
-    const data = await res.json();
-    if (data && data.ok && VERDICTS[data.verdict]) {
-      trackJudge(performance.now() - judgeStartedAt, 'ok');
-      result.value = data;
-      phase.value = 'result';
-      return;
+  // 一時的な失敗で自己判定に落ちないよう、失敗したら1回だけリトライする
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          question: current.value.question,
+          qword: current.value.qword,
+          expected: current.value.answer,
+          answer: input.value,
+        }),
+      });
+      const data = await res.json();
+      if (data && data.ok && VERDICTS[data.verdict]) {
+        trackJudge(performance.now() - judgeStartedAt, 'ok');
+        result.value = data;
+        phase.value = 'result';
+        return;
+      }
+    } catch (e) {
+      // 通信失敗時はリトライし、それでも駄目なら自己判定に落とす
     }
-  } catch (e) {
-    // 通信失敗時は自己判定に落とす
   }
   trackJudge(performance.now() - judgeStartedAt, 'fallback');
   phase.value = 'fallback';
