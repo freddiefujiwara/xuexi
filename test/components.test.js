@@ -54,6 +54,48 @@ describe('Drill', () => {
     expect(w.text()).toContain('2 問目');
   });
 
+  test('AI判定が1回失敗してもリトライで成功すれば結果を表示する', async () => {
+    const fetchMock = vi.fn()
+      .mockRejectedValueOnce(new Error('network down'))
+      .mockResolvedValue({ json: async () => ({ ok: true, verdict: 'close', comment: '惜しい' }) });
+    vi.stubGlobal('fetch', fetchMock);
+    const w = mount(Drill, { props: { drills } });
+    await w.find('.drill-input').setValue('我的回答。');
+    await clickByText(w, '判定する');
+    await flushPromises();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(w.text()).toContain('ほぼ正解（惜しい）');
+    expect(w.text()).not.toContain('自己判定します');
+  });
+
+  test('AI判定がokでない応答でもリトライで成功すれば結果を表示する', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ json: async () => ({ ok: false, reason: 'busy' }) })
+      .mockResolvedValue({ json: async () => ({ ok: true, verdict: 'correct', comment: '' }) });
+    vi.stubGlobal('fetch', fetchMock);
+    const w = mount(Drill, { props: { drills } });
+    await w.find('.drill-input').setValue('我的回答。');
+    await clickByText(w, '判定する');
+    await flushPromises();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(w.text()).toContain('正解！');
+    expect(w.text()).not.toContain('自己判定します');
+  });
+
+  test('AI判定がリトライでも失敗したら自己判定にフォールバックする', async () => {
+    const fetchMock = vi.fn(async () => { throw new Error('network down'); });
+    vi.stubGlobal('fetch', fetchMock);
+    const w = mount(Drill, { props: { drills } });
+    await w.find('.drill-input').setValue('我的回答。');
+    await clickByText(w, '判定する');
+    await flushPromises();
+    // 初回＋リトライ1回の計2回で打ち切り、それ以上は呼ばない
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(w.text()).toContain('自己判定します');
+    await clickByText(w, '言えた');
+    expect(w.text()).toContain('2 問目');
+  });
+
   test('自己判定リンクからもフォールバックできる', async () => {
     mockJudge({ ok: true, verdict: 'correct', comment: '' });
     const w = mount(Drill, { props: { drills } });
