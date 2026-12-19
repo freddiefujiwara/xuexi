@@ -8,7 +8,7 @@ import { isStagingBuild } from '../staging-banner.js';
 const suffix = isStagingBuild() ? ':staging' : '';
 export const SECTION_CACHE_TTL_MS = 30 * 60 * 1000;
 
-const TAB_SECTIONS = { cards: 'cards', drill: 'drills', vocab: 'words', record: null };
+const TAB_SECTIONS = { cards: 'cards', drill: 'drills', vocab: 'words', oral: null, record: null };
 
 export function sectionForTab(tab) {
   return Object.prototype.hasOwnProperty.call(TAB_SECTIONS, tab) ? TAB_SECTIONS[tab] : null;

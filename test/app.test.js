@@ -116,6 +116,6 @@ describe('学習タイマーの配線（App.vue）', () => {
     expect(src).toContain('timer = setInterval(');
     expect(src).toContain('window.addEventListener(ev, noteInteraction');
     expect(src).toContain('isCountingActive(lastInteractionAt, Date.now())');
-    expect(src).toContain("['cards', 'drill', 'vocab']");
+    expect(src).toContain("['cards', 'drill', 'oral', 'vocab']");
   });
 });

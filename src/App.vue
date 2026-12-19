@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import ExerciseSession from './components/ExerciseSession.vue';
 import Drill from './components/Drill.vue';
+import Oral from './components/Oral.vue';
 import Vocab from './components/Vocab.vue';
 import StudyRecord from './components/StudyRecord.vue';
 import { API_URL } from './config.js';
@@ -29,6 +30,7 @@ const year = new Date().getFullYear();
 const PAGE_HEADS = {
   cards: { title: 'レッスンの復習', lead: 'レッスンで学んだことの復習' },
   drill: { title: '疑問詞ドリル', lead: '疑問詞の質問に、中国語で答える練習' },
+  oral: { title: '口述試験の練習', lead: 'HSK口語3級形式：繰り返し・写真描写・質問' },
   vocab: { title: '単語練習', lead: '日本語訳を見て、中国語を答える練習' },
   record: { title: '学習の記録', lead: '勉強時間と実施日の記録' },
 };
@@ -176,7 +178,7 @@ onMounted(async () => {
   for (const ev of INTERACTION_EVENTS) window.addEventListener(ev, noteInteraction, { passive: true });
   timer = setInterval(() => {
     if (document.visibilityState !== 'visible') return;
-    if (!['cards', 'drill', 'vocab'].includes(tab.value)) return;
+    if (!['cards', 'drill', 'oral', 'vocab'].includes(tab.value)) return;
     // 開きっぱなしの画面（操作なし3分超・非フォーカス）は数えない。
     if (typeof document.hasFocus === 'function' && !document.hasFocus()) return;
     if (!isCountingActive(lastInteractionAt, Date.now())) {
@@ -217,6 +219,7 @@ onBeforeUnmount(() => {
       <ul>
         <li><a :href="hrefs.cards" :class="{ active: tab === 'cards' }">レッスンの復習</a></li>
         <li><a :href="hrefs.drill" :class="{ active: tab === 'drill' }">疑問詞ドリル</a></li>
+        <li><a :href="hrefs.oral" :class="{ active: tab === 'oral' }">口述試験</a></li>
         <li><a :href="hrefs.vocab" :class="{ active: tab === 'vocab' }">単語練習</a></li>
         <li><a :href="hrefs.record" :class="{ active: tab === 'record' }">記録</a></li>
       </ul>
@@ -244,6 +247,7 @@ onBeforeUnmount(() => {
       <template v-else>
         <ExerciseSession v-if="tab === 'cards'" :cards="dailyCards" :pool="data.cards" @finished="onFinished" />
         <Drill v-else-if="tab === 'drill'" :drills="data.drills" @finished="onFinished" />
+        <Oral v-else-if="tab === 'oral'" @finished="onFinished" />
         <Vocab v-else-if="tab === 'vocab'" :words="data.words || []" />
         <StudyRecord
           v-else
@@ -272,6 +276,10 @@ onBeforeUnmount(() => {
       <a :href="hrefs.drill" :class="{ active: tab === 'drill' }">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
         ドリル
+      </a>
+      <a :href="hrefs.oral" :class="{ active: tab === 'oral' }">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+        口述
       </a>
       <a :href="hrefs.vocab" :class="{ active: tab === 'vocab' }">
         <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
