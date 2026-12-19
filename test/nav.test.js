@@ -20,6 +20,7 @@ describe('tabHrefs', () => {
     expect(tabHrefs('/xuexi/drill/')).toEqual({
       cards: '/xuexi/',
       drill: '/xuexi/drill/',
+      oral: '/xuexi/oral/',
       vocab: '/xuexi/vocabulary/',
       record: '/xuexi/record/',
     });

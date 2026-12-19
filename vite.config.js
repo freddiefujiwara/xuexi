@@ -9,6 +9,7 @@ export default defineConfig({
       input: {
         main: 'index.html',
         drill: 'drill/index.html',
+        oral: 'oral/index.html',
         vocabulary: 'vocabulary/index.html',
         record: 'record/index.html'
       }
