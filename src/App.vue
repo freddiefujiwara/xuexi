@@ -22,6 +22,8 @@ import { tabFromPath, tabHrefs } from './lib/nav.js';
 import { fetchSection, sectionForTab } from './lib/data.js';
 import { trackAppReady, trackDataFetch, trackPageView } from './lib/analytics.js';
 import { buildReloadUrl, detectNewVersion } from './lib/versionCheck.js';
+import { registerWebMcpTools } from './lib/webmcp.js';
+import { buildXuexiTools } from './lib/webmcpTools.js';
 
 const year = new Date().getFullYear();
 const PAGE_HEADS = {
@@ -130,6 +132,21 @@ function onVisibility() {
   maybeCheckForNewVersion();
 }
 
+// WebMCP: ブラウザ内の AI エージェントに、教材と学習記録を
+// 読み取り専用のツールとして渡す (非対応ブラウザでは何もしない)。
+// 表示中のタブで取得済みのセクションはそれを使い、無ければ画面と
+// 同じ fetchSection (30分キャッシュ付き) で読む。
+async function webMcpSection(section) {
+  if (data.value[section] && data.value[section].length) return data.value[section];
+  if (!API_URL) throw new Error('the data API URL is not configured');
+  const result = await fetchSection(section);
+  return result.rows;
+}
+const webMcpController = registerWebMcpTools(buildXuexiTools({
+  getSection: webMcpSection,
+  getStudy: () => ({ log: localLog.value, doneDates: loadDone() }),
+}));
+
 onMounted(async () => {
   refreshProgress();
   trackPageView(tab.value);
@@ -175,6 +192,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  if (webMcpController) webMcpController.abort();
   if (timer) clearInterval(timer);
   for (const ev of INTERACTION_EVENTS) window.removeEventListener(ev, noteInteraction);
   document.removeEventListener('visibilitychange', onVisibility);
