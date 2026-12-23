@@ -39,8 +39,9 @@ const firstTryCorrect = ref(0);
 
 const current = computed(() => queue.value[index.value] || null);
 const blogUrl = computed(() => blogUrlForCard(current.value?.card));
+// Only rendered while a question remains, so the total is positive.
 const progressPct = computed(() =>
-  firstTryTotal.value > 0 ? Math.min(100, Math.round((seenCount.value / firstTryTotal.value) * 100)) : 0
+  Math.min(100, Math.round((seenCount.value / firstTryTotal.value) * 100))
 );
 const finished = computed(() => !current.value);
 
@@ -50,7 +51,6 @@ function lessonLabel(lesson) {
 }
 
 function onDone(ok) {
-  if (!current.value) return;
   seenCount.value++;
   if (round.value === 0 && ok) firstTryCorrect.value++;
   if (!ok) missed.value.push(current.value);

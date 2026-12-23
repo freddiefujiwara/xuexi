@@ -87,7 +87,7 @@ function getAudioEl() {
 
 function fallbackSpeak(text, seq) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-    if (seq === requestSeq) clearActive();
+    clearActive();
     return;
   }
   const synth = window.speechSynthesis;
@@ -127,7 +127,6 @@ export async function speakChinese(text) {
       if (seq !== requestSeq) return;
       url = URL.createObjectURL(decodeBase64ToBlob(data.audio, data.mimeType));
     }
-    if (seq !== requestSeq) return;
     rememberAudioUrl(text, url);
     const el = getAudioEl();
     el.src = url;

@@ -248,7 +248,7 @@ onBeforeUnmount(() => {
         <ExerciseSession v-if="tab === 'cards'" :cards="dailyCards" :pool="data.cards" @finished="onFinished" />
         <Drill v-else-if="tab === 'drill'" :drills="data.drills" @finished="onFinished" />
         <Oral v-else-if="tab === 'oral'" @finished="onFinished" />
-        <Vocab v-else-if="tab === 'vocab'" :words="data.words || []" />
+        <Vocab v-else-if="tab === 'vocab'" :words="data.words" />
         <StudyRecord
           v-else
           :study-log="studyEntries"

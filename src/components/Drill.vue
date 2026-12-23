@@ -61,7 +61,6 @@ async function judge() {
 }
 
 function done(ok) {
-  if (!current.value) return;
   seenCount.value++;
   if (!ok) missed.value.push(current.value);
   index.value++;
