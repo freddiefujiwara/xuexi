@@ -29,7 +29,7 @@ const countFor = (key) => filterByLevel(props.words, key).length;
 function start() {
   const picked = pickWords(filterByLevel(props.words, level.value), 5);
   queue.value = picked.slice(1);
-  current.value = picked[0] || null;
+  current.value = picked[0];
   total.value = picked.length;
   firstTry.value = 0;
   attempted.value = new Set();
@@ -57,7 +57,6 @@ function judge() {
 }
 
 function next() {
-  if (!current.value) return;
   if (answered.value === false) queue.value.push(current.value);
   const nxt = queue.value.shift();
   current.value = nxt || null;

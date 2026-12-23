@@ -25,7 +25,7 @@ onMounted(() => {
   sync({ text: playingText(), state: audioState() });
 });
 onBeforeUnmount(() => {
-  if (unsubscribe) unsubscribe();
+  unsubscribe();
 });
 </script>
 

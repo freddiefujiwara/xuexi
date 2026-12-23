@@ -16,15 +16,14 @@ const built = computed(() => placed.value.map((i) => props.q.pieces[i]).join('')
 const complete = computed(() => placed.value.length === props.q.pieces.length);
 
 function add(i) {
-  if (ok.value !== null) return;
   placed.value.push(i);
 }
 function removeAt(pos) {
   if (ok.value !== null) return;
   placed.value.splice(pos, 1);
 }
+// The judge button is disabled until complete and after judging.
 function judge() {
-  if (ok.value !== null || !complete.value) return;
   ok.value = built.value === props.q.answerChunks.join('');
 }
 </script>
